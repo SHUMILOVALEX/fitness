@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111417">
+  <title>Мои тренировки</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #111417;
+      --surface: #1b2025;
+      --raised: #232a30;
+      --line: #39434c;
+      --text: #f3f5f7;
+      --muted: #bac4cb;
+      --accent: #c6f780;
+      --dock-height: 0px;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--background);
+      scroll-padding-bottom: calc(var(--dock-height) + 1rem);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; line-height: 1.5; }
+    button, input { font: inherit; }
+
+    button {
+      min-height: 48px;
+      padding: .6rem .9rem;
+      border: 1px solid var(--line);
+      border-radius: .7rem;
+      background: var(--raised);
+      color: var(--text);
+      font-weight: 650;
+      line-height: 1.25;
+      cursor: pointer;
+      touch-action: manipulation;
+      overflow-wrap: anywhere;
+    }
+
+    button:disabled { opacity: .48; cursor: default; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    @media (hover: hover) {
+      button:not(:disabled):hover { border-color: var(--accent); }
+    }
+
+    .layout {
+      width: min(100% - 2rem, 76rem);
+      margin-inline: auto;
+      padding-block: clamp(1.5rem, 5vw, 3.75rem) calc(2rem + var(--dock-height));
+    }
+
+    h1 {
+      margin: 0 0 1.35rem;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      line-height: 1.07;
+      letter-spacing: -.035em;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab { min-width: 0; min-height: 62px; text-align: left; }
+    .tab span { display: block; }
+
+    .tab-focus {
+      margin-top: .2rem;
+      color: var(--muted);
+      font-size: .85rem;
+      font-weight: 500;
+    }
+
+    .tab[aria-selected="true"] {
+      border-color: var(--accent);
+      background: #26351d;
+      color: var(--accent);
+    }
+
+    .tab[aria-selected="true"] .tab-focus { color: #e0edda; }
+
+    .workout {
+      width: 100%;
+      table-layout: fixed;
+      border: 1px solid var(--line);
+      border-spacing: 0;
+      border-radius: 1rem;
+      background: var(--surface);
+      overflow-wrap: anywhere;
+    }
+
+    .workout th, .workout td {
+      padding: .9rem;
+      vertical-align: middle;
+      text-align: left;
+    }
+
+    .workout thead th { color: var(--muted); font-size: .85rem; font-weight: 600; }
+    .workout thead th:nth-child(1) { width: 31%; }
+    .workout thead th:nth-child(2) { width: 18%; }
+    .workout thead th:nth-child(3) { width: 17%; }
+    .workout thead th:nth-child(4) { width: 19%; }
+    .workout thead th:nth-child(5) { width: 15%; }
+    .workout tbody tr > * { border-top: 1px solid var(--line); }
+    .exercise-name { margin: 0; font-weight: 650; }
+
+    .superset-label {
+      display: block;
+      margin-bottom: .35rem;
+      color: var(--accent);
+      font-size: .8rem;
+      font-weight: 650;
+    }
+
+    .pair { margin: 0; padding-left: 1.4rem; font-weight: 550; }
+    .pair li + li { margin-top: .25rem; }
+    .mobile-reps, .field-label { display: none; }
+    .pause-task, .empty-value { color: var(--muted); }
+    .fixed-rest, .choice, .clock { font-variant-numeric: tabular-nums; }
+
+    .rest-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .3rem;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .choice {
+      display: grid;
+      min-width: 44px;
+      min-height: 48px;
+      place-items: center;
+      padding: .2rem .4rem;
+      border: 1px solid var(--line);
+      border-radius: .55rem;
+      background: var(--background);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .rest-input:checked + .choice {
+      border-color: var(--accent);
+      background: #26351d;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .rest-input:focus-visible + .choice { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .start {
+      width: 100%;
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #18220c;
+    }
+
+    @media (hover: hover) {
+      .start:hover { background: #ddffad; }
+    }
+
+    .dock {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 10;
+      max-height: 70dvh;
+      overflow: auto;
+      padding: .7rem max(.75rem, env(safe-area-inset-right))
+        calc(.7rem + env(safe-area-inset-bottom))
+        max(.75rem, env(safe-area-inset-left));
+      border-top: 1px solid var(--line);
+      background: #171c20;
+      box-shadow: 0 -12px 32px #0005;
+    }
+
+    .dock-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 1rem;
+      width: min(100%, 74rem);
+      margin-inline: auto;
+    }
+
+    .timer-info { min-width: 0; overflow-wrap: anywhere; }
+    .timer-state { margin: 0 0 .15rem; color: var(--accent); font-size: .85rem; font-weight: 700; }
+    .timer-name { margin: 0; font-size: .95rem; font-weight: 650; line-height: 1.3; }
+    .timer-task { margin: .25rem 0 0; color: var(--muted); font-size: .85rem; line-height: 1.3; }
+
+    .clock {
+      color: var(--accent);
+      font-size: clamp(2.5rem, 9vw, 4.5rem);
+      font-weight: 750;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .timer-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .35rem;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 760px) {
+      .layout { width: calc(100% - 1.5rem); }
+
+      .tab {
+        min-height: 70px;
+        padding: .5rem .3rem;
+        text-align: center;
+        font-size: clamp(.85rem, 3.6vw, 1rem);
+      }
+
+      .tab-focus { font-size: .75rem; }
+      .workout, .workout tbody { display: block; border: 0; background: transparent; }
+      .workout thead { display: none; }
+
+      .workout tbody tr {
+        display: grid;
+        gap: .7rem;
+        padding: .9rem;
+        border: 1px solid var(--line);
+        border-radius: .9rem;
+        background: var(--surface);
+      }
+
+      .workout tbody tr + tr { margin-top: .65rem; }
+      .workout tbody tr > * { display: block; min-width: 0; padding: 0; border: 0; }
+      .workout td.desktop-reps, .workout td.no-task { display: none; }
+      .mobile-reps { display: block; margin-top: .35rem; }
+      .pair .mobile-reps { margin: 0; font-size: .9rem; }
+      .pair li + li { margin-top: .4rem; }
+
+      .field-label {
+        display: block;
+        margin-bottom: .15rem;
+        color: var(--muted);
+        font-size: .8rem;
+        font-weight: 600;
+      }
+
+      .rest-options .choice { padding-inline: .8rem; }
+      .dock-inner { grid-template-columns: minmax(0, 1fr) auto; gap: .6rem .5rem; }
+      .timer-actions { grid-column: 1 / -1; }
+      .timer-actions button { padding-inline: .25rem; font-size: .9rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <h1>Мои тренировки</h1>
+    <div class="tabs" role="tablist" aria-label="Дни тренировок" id="tabs"></div>
+    <div id="workouts"></div>
+    <noscript>Включите JavaScript в браузере, чтобы открыть план и пользоваться таймером.</noscript>
+  </main>
+
+  <aside class="dock" id="timer-panel" aria-label="Таймер отдыха" hidden>
+    <div class="dock-inner">
+      <div class="timer-info">
+        <p class="timer-state" id="timer-state"></p>
+        <p class="timer-name" id="timer-name"></p>
+        <p class="timer-task" id="timer-task" hidden></p>
+      </div>
+      <div class="clock" id="clock" role="timer" aria-live="off">00:00</div>
+      <div class="timer-actions">
+        <button id="pause" type="button">Пауза</button>
+        <button id="resume" type="button">Продолжить</button>
+        <button id="reset" type="button">Сброс</button>
+      </div>
+    </div>
+  </aside>
+  <div class="visually-hidden" id="announcement" role="status"></div>
+
+  <script>
+    "use strict";
+
+    function exercise(name, sets, reps, rest, task = "") {
+      return { movements: [{ name, reps }], sets, rest, task };
+    }
+
+    function superset(firstName, firstReps, secondName, secondReps, sets, rest, task = "") {
+      return {
+        movements: [
+          { name: firstName, reps: firstReps },
+          { name: secondName, reps: secondReps }
+        ],
+        sets, rest, task
+      };
+    }
+
+    const plan = [
+      {
+        weekday: 1, day: "Понедельник", focus: "грудь и бицепс",
+        exercises: [
+          exercise("Жим штанги лёжа", 4, "6–8", [120, 150], "Скручивания на блоке × 15"),
+          exercise("Жим гантелей на наклонной скамье (30°)", 3, "8–10", [120], "Гиперэкстензия × 12–15"),
+          exercise("Брусья (наклон вперёд, акцент на грудь, с весом, если легко)", 3, "8–12", [120], "Гиперэкстензия × 12–15"),
+          superset("Сведение в кроссовере", "12–15", "Подъём штанги на бицепс", "8–10", 3, [90], "Подъём ног лёжа × 15"),
+          exercise("Подтягивания обратным хватом", 3, "максимум, оставляя 1–2 повтора в запасе", [120]),
+          superset("Сгибания на наклонной скамье", "10–12", "«Молотки»", "10–12", 3, [60, 90])
+        ]
+      },
+      {
+        weekday: 3, day: "Среда", focus: "ноги и плечи",
+        exercises: [
+          exercise("Приседания со штангой", 4, "6–8", [150, 180], "Планка 30–45 сек (без гиперэкстензии)"),
+          exercise("Жим ногами", 3, "10–12", [120], "Подъём ног в висе × 10–12"),
+          superset("Сгибание ног лёжа", "10–12", "Разгибание ног", "12–15", 3, [90]),
+          exercise("Жим гантелей сидя", 4, "8–10", [120], "Гиперэкстензия × 15 (без веса)"),
+          superset("Махи в стороны", "12–15", "Разведения в наклоне (задняя дельта)", "15", 3, [60, 90], "Гиперэкстензия × 15"),
+          superset("Подтягивания", "6–8", "Брусья (лёгкие, «техника и тонус»)", "8–10", 2, [90]),
+          exercise("Подъём на носки стоя", 4, "12–15", [60], "Ролик для пресса × 8–10")
+        ]
+      },
+      {
+        weekday: 5, day: "Пятница", focus: "спина и трицепс",
+        exercises: [
+          exercise("Подтягивания широким хватом (с весом, если делаешь 12+ повторов)", 4, "6–10", [120], "Обратные скручивания × 15"),
+          exercise("Тяга штанги в наклоне", 4, "8–10", [120], "«Велосипед» × 20 (без гиперэкстензии)"),
+          exercise("Тяга гантели одной рукой", 3, "10–12 на руку", [90], "Гиперэкстензия × 12–15"),
+          superset("Тяга горизонтального блока", "10–12", "Пуловер на верхнем блоке", "12–15", 3, [90], "Гиперэкстензия × 12–15"),
+          exercise("Брусья (корпус вертикально, акцент на трицепс)", 3, "8–12", [120]),
+          superset("Французский жим EZ-грифом", "10–12", "Разгибания на блоке с канатом", "12–15", 3, [60, 90])
+        ]
+      }
+    ];
+
+    function element(tag, className = "", text = "") {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function formatTime(seconds, padMinutes = true) {
+      const minutes = String(Math.floor(seconds / 60));
+      const remainder = String(seconds % 60).padStart(2, "0");
+      return `${padMinutes ? minutes.padStart(2, "0") : minutes}:${remainder}`;
+    }
+
+    function exerciseTitle(item) {
+      const names = item.movements.map(movement => movement.name).join(" + ");
+      return item.movements.length > 1 ? `Суперсет: ${names}` : names;
+    }
+
+    function renderExercise(item, id) {
+      const isSuperset = item.movements.length > 1;
+      const title = exerciseTitle(item);
+      const row = element("tr");
+      row.setAttribute("role", "row");
+
+      const name = element("th");
+      name.scope = "row";
+      name.setAttribute("role", "rowheader");
+      const reps = element("td", "desktop-reps");
+
+      if (isSuperset) {
+        const pair = element("ol", "pair");
+        const pairReps = element("ol", "pair");
+        for (const movement of item.movements) {
+          const prescription = `${item.sets} × ${movement.reps}`;
+          const entry = element("li", "", movement.name);
+          entry.append(element("span", "mobile-reps", prescription));
+          pair.append(entry);
+          pairReps.append(element("li", "", prescription));
+        }
+        name.append(element("span", "superset-label", "Суперсет"), pair);
+        reps.append(pairReps);
+      } else {
+        const [movement] = item.movements;
+        const prescription = `${item.sets} × ${movement.reps}`;
+        name.append(element("p", "exercise-name", movement.name), element("span", "mobile-reps", prescription));
+        reps.textContent = prescription;
+      }
+
+      const rest = element("td");
+      let selectedSeconds = item.rest[item.rest.length - 1];
+      rest.append(element("span", "field-label", "Отдых"));
+
+      if (item.rest.length === 1) {
+        rest.append(element("span", "fixed-rest", formatTime(selectedSeconds, false)));
+      } else {
+        const options = element("fieldset", "rest-options");
+        options.append(element("legend", "visually-hidden", `Длительность отдыха: ${title}`));
+        for (const seconds of item.rest) {
+          const input = element("input", "rest-input visually-hidden");
+          input.type = "radio";
+          input.name = `rest-${id}`;
+          input.id = `rest-${id}-${seconds}`;
+          input.value = String(seconds);
+          input.checked = seconds === selectedSeconds;
+          input.addEventListener("change", () => { selectedSeconds = seconds; });
+
+          const label = element("label", "choice", formatTime(seconds, false));
+          label.htmlFor = input.id;
+          options.append(input, label);
+        }
+        rest.append(options);
+      }
+
+      const task = element("td", item.task ? "pause-task" : "no-task empty-value");
+      if (item.task) task.append(element("span", "field-label", "В паузе"));
+      task.append(document.createTextNode(item.task || "—"));
+
+      const action = element("td");
+      const button = element("button", "start", "Старт отдыха");
+      button.type = "button";
+      button.setAttribute("aria-label", `Старт отдыха: ${title}`);
+      button.addEventListener("click", () => startTimer(item, selectedSeconds, button));
+      action.append(button);
+
+      for (const cell of [reps, rest, task, action]) cell.setAttribute("role", "cell");
+      row.append(name, reps, rest, task, action);
+      return row;
+    }
+
+    const tabs = [];
+    const panels = [];
+    const tabsContainer = document.getElementById("tabs");
+    const workoutsContainer = document.getElementById("workouts");
+
+    function selectDay(index, moveFocus = false) {
+      tabs.forEach((tab, position) => {
+        const selected = position === index;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        panels[position].hidden = !selected;
+      });
+      if (moveFocus) tabs[index].focus();
+    }
+
+    plan.forEach((workout, index) => {
+      const title = `${workout.day} — ${workout.focus}`;
+      const tab = element("button", "tab");
+      tab.type = "button";
+      tab.id = `tab-${index}`;
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-label", title);
+      tab.setAttribute("aria-controls", `day-${index}`);
+      tab.append(element("span", "", workout.day), element("span", "tab-focus", workout.focus));
+      tab.addEventListener("click", () => selectDay(index));
+      tab.addEventListener("keydown", event => {
+        const destinations = {
+          ArrowLeft: (index + plan.length - 1) % plan.length,
+          ArrowRight: (index + 1) % plan.length,
+          Home: 0,
+          End: plan.length - 1
+        };
+        if (Object.hasOwn(destinations, event.key)) {
+          event.preventDefault();
+          selectDay(destinations[event.key], true);
+        }
+      });
+
+      const panel = element("section");
+      panel.id = `day-${index}`;
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", tab.id);
+
+      const table = element("table", "workout");
+      table.setAttribute("role", "table");
+      table.setAttribute("aria-label", title);
+
+      const head = element("thead");
+      const headerRow = element("tr");
+      for (const label of ["Упражнение", "Подходы × повторы", "Отдых", "В паузе", "Таймер"]) {
+        const heading = element("th", "", label);
+        heading.scope = "col";
+        headerRow.append(heading);
+      }
+      head.append(headerRow);
+
+      const body = element("tbody");
+      body.setAttribute("role", "rowgroup");
+      workout.exercises.forEach((item, position) => {
+        body.append(renderExercise(item, `${index}-${position}`));
+      });
+
+      table.append(head, body);
+      panel.append(table);
+      tabsContainer.append(tab);
+      workoutsContainer.append(panel);
+      tabs.push(tab);
+      panels.push(panel);
+    });
+
+    const todayIndex = plan.findIndex(workout => workout.weekday === new Date().getDay());
+    selectDay(todayIndex < 0 ? 0 : todayIndex);
+
+    const timerPanel = document.getElementById("timer-panel");
+    const timerState = document.getElementById("timer-state");
+    const timerName = document.getElementById("timer-name");
+    const timerTask = document.getElementById("timer-task");
+    const announcement = document.getElementById("announcement");
+    const clock = document.getElementById("clock");
+    const pauseButton = document.getElementById("pause");
+    const resumeButton = document.getElementById("resume");
+    const resetButton = document.getElementById("reset");
+
+    let timer = null;
+    let tickHandle = null;
+    let audioContext = null;
+    let activeGong = null;
+
+    function unlockAudio() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      try {
+        if (!audioContext || audioContext.state === "closed") {
+          audioContext = new AudioContextClass();
+        }
+        if (audioContext.state !== "running") {
+          audioContext.resume().catch(() => {});
+        }
+      } catch {
+        // Отсчёт доступен и в браузерах, где звук отключён.
+      }
+    }
+
+    function stopGong() {
+      if (!activeGong) return;
+      activeGong.disconnect();
+      activeGong = null;
+    }
+
+    function playGong() {
+      if (!audioContext || audioContext.state !== "running") return;
+
+      const now = audioContext.currentTime;
+      const output = audioContext.createGain();
+      output.connect(audioContext.destination);
+      activeGong = output;
+
+      // Негармонические обертоны затухают быстрее основного тона.
+      const partials = [
+        [168, .18, 3.3], [277, .12, 2.8], [358, .10, 2.3],
+        [515, .085, 1.65], [738, .055, 1.1], [1121, .035, .7]
+      ];
+      let remainingPartials = partials.length;
+
+      for (const [frequency, volume, decay] of partials) {
+        const oscillator = audioContext.createOscillator();
+        const envelope = audioContext.createGain();
+
+        oscillator.frequency.setValueAtTime(frequency * 1.014, now);
+        oscillator.frequency.exponentialRampToValueAtTime(frequency, now + .16);
+        envelope.gain.setValueAtTime(.0001, now);
+        envelope.gain.exponentialRampToValueAtTime(volume, now + .014);
+        envelope.gain.exponentialRampToValueAtTime(.0001, now + decay);
+        oscillator.connect(envelope);
+        envelope.connect(output);
+
+        oscillator.onended = () => {
+          oscillator.disconnect();
+          envelope.disconnect();
+          remainingPartials -= 1;
+          if (remainingPartials === 0 && activeGong === output) stopGong();
+        };
+
+        oscillator.start(now);
+        oscillator.stop(now + decay + .02);
+      }
+    }
+
+    function syncDockHeight() {
+      document.documentElement.style.setProperty("--dock-height", `${timerPanel.offsetHeight}px`);
+    }
+
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(syncDockHeight).observe(timerPanel);
+    } else {
+      window.addEventListener("resize", syncDockHeight);
+    }
+
+    function setTimerState(state) {
+      timer.state = state;
+      timerState.textContent = {
+        running: "Отдых",
+        paused: "Пауза",
+        finished: "Отдых завершён"
+      }[state];
+      pauseButton.disabled = state !== "running";
+      resumeButton.disabled = state !== "paused";
+    }
+
+    function stopTicks() {
+      window.clearTimeout(tickHandle);
+      tickHandle = null;
+    }
+
+    function tick() {
+      stopTicks();
+      if (!timer || timer.state !== "running") return;
+
+      const remaining = Math.max(0, timer.endsAt - Date.now());
+      const seconds = Math.ceil(remaining / 1000);
+      clock.textContent = formatTime(seconds);
+
+      if (remaining === 0) {
+        const hadFocus = document.activeElement === pauseButton;
+        setTimerState("finished");
+        if (hadFocus) resetButton.focus();
+        announcement.textContent = "Отдых завершён";
+        playGong();
+        return;
+      }
+
+      const nextSecond = remaining - (seconds - 1) * 1000;
+      tickHandle = window.setTimeout(tick, Math.max(16, nextSecond));
+    }
+
+    function startTimer(item, seconds, source) {
+      unlockAudio();
+      stopGong();
+
+      const name = exerciseTitle(item);
+      timer = { endsAt: Date.now() + seconds * 1000, remaining: 0, source };
+      timerName.textContent = name;
+      timerTask.textContent = item.task ? `В паузе: ${item.task}` : "";
+      timerTask.hidden = !item.task;
+      timerPanel.hidden = false;
+      setTimerState("running");
+      announcement.textContent = `Начался отдых: ${name}. ${seconds} сек.`;
+      tick();
+      syncDockHeight();
+    }
+
+    pauseButton.addEventListener("click", () => {
+      if (!timer || timer.state !== "running") return;
+
+      const remaining = timer.endsAt - Date.now();
+      if (remaining <= 0) {
+        tick();
+        return;
+      }
+
+      const hadFocus = document.activeElement === pauseButton;
+      stopTicks();
+      timer.remaining = remaining;
+      clock.textContent = formatTime(Math.ceil(remaining / 1000));
+      setTimerState("paused");
+      if (hadFocus) resumeButton.focus();
+    });
+
+    resumeButton.addEventListener("click", () => {
+      if (!timer || timer.state !== "paused") return;
+
+      const hadFocus = document.activeElement === resumeButton;
+      unlockAudio();
+      timer.endsAt = Date.now() + timer.remaining;
+      setTimerState("running");
+      if (hadFocus) pauseButton.focus();
+      tick();
+    });
+
+    resetButton.addEventListener("click", () => {
+      const source = timer?.source;
+      const hadFocus = timerPanel.contains(document.activeElement);
+      stopTicks();
+      stopGong();
+
+      timer = null;
+      clock.textContent = "00:00";
+      timerPanel.hidden = true;
+      announcement.textContent = "Таймер сброшен";
+      syncDockHeight();
+
+      if (hadFocus) {
+        const target = source && !source.closest("[hidden]")
+          ? source
+          : tabs.find(tab => tab.getAttribute("aria-selected") === "true");
+        target?.focus();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) tick();
+    });
+    window.addEventListener("pageshow", tick);
+    window.addEventListener("focus", tick);
+  </script>
+</body>
+</html>
