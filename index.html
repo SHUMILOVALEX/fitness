@@ -444,7 +444,8 @@
 
     @media (max-width: 760px) {
       .calendar-layout { grid-template-columns: 1fr; }
-      .row-actions { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+      .row-actions { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+      .row-actions button { padding-inline: .35rem; }
       :root { --nav-space: calc(4.5rem + env(safe-area-inset-bottom)); }
 
       .site-nav {
@@ -493,6 +494,7 @@
 
     @media (max-width: 760px) {
       .layout { width: calc(100% - 1.5rem); }
+      .tabs { grid-template-columns: minmax(0, 1.16fr) repeat(2, minmax(0, 1fr)); }
 
       .tab {
         min-height: 70px;
