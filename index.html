@@ -390,6 +390,19 @@
     .calendar-date[aria-current="date"] { border-color: var(--muted); }
     .calendar-date[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
 
+    .calendar-date.past-workout {
+      border-color: transparent;
+      background: var(--gradient);
+      color: var(--on-accent);
+    }
+
+    .calendar-date.past-workout[aria-pressed="true"] {
+      box-shadow: inset 0 0 0 2px var(--on-accent);
+    }
+
+    .past-workout .calendar-mark { background: var(--on-accent); }
+    .past-workout .note-mark { background: #5b408d; }
+
     .calendar-marks {
       display: flex;
       gap: .25rem;
@@ -408,6 +421,7 @@
     }
 
     .calendar-mark.note-mark { border-radius: .1rem; background: #c8c0ff; }
+    .calendar-mark.past-workout-key { border-radius: .15rem; background: var(--gradient); }
 
     .calendar-key {
       display: flex;
@@ -596,6 +610,7 @@
         <div class="calendar-grid" id="calendar-grid" role="group" aria-labelledby="month-heading"></div>
         <div class="calendar-key">
           <span><i class="calendar-mark" aria-hidden="true"></i>Тренировка</span>
+          <span><i class="calendar-mark past-workout-key" aria-hidden="true"></i>Прошедший тренировочный день</span>
           <span><i class="calendar-mark note-mark" aria-hidden="true"></i>Заметка</span>
         </div>
       </section>
@@ -1139,9 +1154,14 @@
       if (showCalendar) renderCalendar();
     }
 
-    function updateCalendarDate({ date, key, button, noteMark, workout }, note) {
+    function updateCalendarDate({ date, button, noteMark, workout, pastWorkout }, note) {
       const hasNote = note.trim() !== "";
-      const description = [dateFormat.format(date), workout?.focus, hasNote ? "есть заметка" : ""];
+      const description = [
+        dateFormat.format(date),
+        workout?.focus,
+        pastWorkout ? "прошедший тренировочный день" : "",
+        hasNote ? "есть заметка" : ""
+      ];
       button.setAttribute("aria-label", description.filter(Boolean).join(", "));
       noteMark.hidden = !hasNote;
     }
@@ -1191,8 +1211,10 @@
         const date = new Date(year, month, day, 12);
         const key = dateKey(date);
         const workout = plan.find(item => item.weekday === date.getDay());
+        const pastWorkout = Boolean(workout) && key < today;
         const button = element("button", "calendar-date", String(day));
         button.type = "button";
+        button.classList.toggle("past-workout", pastWorkout);
         if (key === today) button.setAttribute("aria-current", "date");
         const marks = element("span", "calendar-marks");
         marks.setAttribute("aria-hidden", "true");
@@ -1201,7 +1223,7 @@
         marks.append(noteMark);
         button.append(marks);
 
-        const entry = { date, key, button, noteMark, workout };
+        const entry = { date, key, button, noteMark, workout, pastWorkout };
         updateCalendarDate(entry, noteFor(key));
         calendarDates.push(entry);
         button.addEventListener("click", () => {
