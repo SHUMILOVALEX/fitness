@@ -222,6 +222,164 @@
       border: 0;
     }
 
+    .site-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .site-nav button[aria-pressed="true"] {
+      color: var(--on-accent, #18220c);
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .section-heading, .calendar-header, .editor-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .65rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-heading h2, .calendar-header h2, .note-panel h3, dialog h2 {
+      margin: 0;
+      overflow-wrap: anywhere;
+      line-height: 1.2;
+    }
+
+    .row-actions {
+      display: grid;
+      gap: .35rem;
+    }
+
+    .edit-exercise { font-size: .85rem; }
+
+    .calendar-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: start;
+      gap: 1rem;
+    }
+
+    .calendar-panel, .note-panel, dialog {
+      min-width: 0;
+      padding: clamp(.65rem, 3vw, 1.25rem);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: var(--surface);
+    }
+
+    .month-controls { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .month-controls button { min-width: 48px; }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: clamp(.2rem, 1vw, .5rem);
+    }
+
+    .weekday {
+      color: var(--muted);
+      font-size: .8rem;
+      text-align: center;
+    }
+
+    .calendar-date {
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: .3rem;
+      min-width: 0;
+      min-height: 48px;
+      padding: .3rem 0;
+      border-radius: .55rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .calendar-date[aria-current="date"] { border-color: var(--muted); }
+    .calendar-date[aria-pressed="true"] { border-color: var(--accent); background: #26351d; }
+
+    .calendar-marks {
+      display: flex;
+      gap: .25rem;
+      align-items: center;
+      justify-content: center;
+      height: .42rem;
+    }
+
+    .calendar-mark {
+      display: inline-block;
+      width: .42rem;
+      height: .42rem;
+      flex: 0 0 .42rem;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .calendar-mark.note-mark { border-radius: .1rem; background: #a7d6f7; }
+
+    .calendar-key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem 1rem;
+      margin: .85rem 0 0;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    .calendar-key span { display: inline-flex; align-items: center; gap: .35rem; }
+    .note-workout { margin: .55rem 0 .85rem; color: var(--muted); overflow-wrap: anywhere; }
+    .note-panel button { margin-bottom: .85rem; }
+
+    .form-field {
+      display: grid;
+      align-content: start;
+      gap: .35rem;
+      min-width: 0;
+      font-size: .9rem;
+    }
+
+    .form-field input, .form-field textarea {
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      padding: .6rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: .6rem;
+      background: var(--background);
+      color: var(--text);
+      font: inherit;
+      font-size: 1rem;
+    }
+
+    .form-field textarea { resize: vertical; }
+    .save-status { min-height: 1.4em; margin: .5rem 0 0; color: var(--muted); font-size: .8rem; }
+    .save-error { color: #ffb9aa; }
+    .empty-plan { margin: 0; padding: 1rem; border: 1px dashed var(--line); border-radius: .75rem; }
+
+    dialog {
+      width: min(100% - 1.5rem, 37rem);
+      max-height: 90dvh;
+      color: var(--text);
+    }
+
+    dialog::backdrop { background: #080b10cc; }
+    .editor-form { display: grid; gap: .85rem; margin-top: 1rem; }
+    .form-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    .editor-actions { justify-content: flex-start; margin: 0; }
+    .primary { color: #18220c; border-color: var(--accent); background: var(--accent); }
+    .danger { color: #ffb9aa; }
+
+    @media (max-width: 760px) {
+      .calendar-layout { grid-template-columns: 1fr; }
+      .row-actions { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    }
+
     @media (max-width: 760px) {
       .layout { width: calc(100% - 1.5rem); }
 
@@ -270,10 +428,91 @@
 <body>
   <main class="layout">
     <h1>Мои тренировки</h1>
-    <div class="tabs" role="tablist" aria-label="Дни тренировок" id="tabs"></div>
-    <div id="workouts"></div>
+    <nav class="site-nav" aria-label="Разделы сайта">
+      <button id="nav-workouts" type="button" aria-controls="workout-view" aria-pressed="true">Тренировки</button>
+      <button id="nav-calendar" type="button" aria-controls="calendar-view" aria-pressed="false">Календарь</button>
+    </nav>
+    <section id="workout-view" aria-labelledby="workout-heading">
+      <div class="section-heading">
+        <h2 id="workout-heading">План тренировок</h2>
+        <button id="add-exercise" type="button">Добавить упражнение</button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Дни тренировок" id="tabs"></div>
+      <p class="save-status save-error" id="workout-save-error" role="status" hidden></p>
+      <div id="workouts"></div>
+    </section>
+    <section id="calendar-view" class="calendar-layout" aria-label="Календарь тренировок" hidden>
+      <section class="calendar-panel" aria-labelledby="month-heading">
+        <div class="calendar-header">
+          <h2 id="month-heading" aria-live="polite"></h2>
+          <div class="month-controls">
+            <button id="previous-month" type="button" aria-label="Предыдущий месяц">‹</button>
+            <button id="current-month" type="button">Сегодня</button>
+            <button id="next-month" type="button" aria-label="Следующий месяц">›</button>
+          </div>
+        </div>
+        <div class="calendar-grid" id="calendar-grid" role="group" aria-labelledby="month-heading"></div>
+        <div class="calendar-key">
+          <span><i class="calendar-mark" aria-hidden="true"></i>Тренировка</span>
+          <span><i class="calendar-mark note-mark" aria-hidden="true"></i>Заметка</span>
+        </div>
+      </section>
+      <section class="note-panel" aria-labelledby="date-heading">
+        <h3 id="date-heading"></h3>
+        <p id="date-workout" class="note-workout"></p>
+        <button id="open-day-workout" type="button" hidden>Открыть тренировку</button>
+        <label class="form-field" for="day-note">
+          Заметка на день
+          <textarea id="day-note" rows="7" maxlength="4000" aria-describedby="note-status"></textarea>
+        </label>
+        <p class="save-status" id="note-status" role="status"></p>
+      </section>
+    </section>
     <noscript>Включите JavaScript в браузере, чтобы открыть план и пользоваться таймером.</noscript>
   </main>
+
+  <dialog id="exercise-editor" aria-labelledby="editor-heading">
+    <h2 id="editor-heading"></h2>
+    <form class="editor-form" id="exercise-form">
+      <label class="form-field">Упражнение
+        <input name="name" required maxlength="200" autofocus>
+      </label>
+      <div class="form-columns">
+        <label class="form-field">Подходы
+          <input name="sets" type="number" min="1" max="99" required>
+        </label>
+        <label class="form-field">Повторы
+          <input name="reps" required maxlength="100">
+        </label>
+      </div>
+      <label class="form-field">Второе упражнение для суперсета
+        <input name="secondName" maxlength="200">
+      </label>
+      <label class="form-field" id="second-reps-field" hidden>Повторы второго упражнения
+        <input name="secondReps" maxlength="100">
+      </label>
+      <div class="form-columns">
+        <label class="form-field">Отдых, сек.
+          <input name="rest" type="number" min="1" max="3599" required>
+        </label>
+        <label class="form-field">Верхняя граница, сек.
+          <input name="restMax" type="number" min="1" max="3599" placeholder="Для диапазона">
+        </label>
+      </div>
+      <label class="form-field">Задание в паузе
+        <input name="task" maxlength="200">
+      </label>
+      <label class="form-field">Позиция в тренировке
+        <input name="position" type="number" min="1" required>
+      </label>
+      <p class="save-status save-error" id="editor-error" role="alert" hidden></p>
+      <div class="editor-actions">
+        <button class="primary" type="submit">Сохранить</button>
+        <button id="cancel-exercise" type="button">Отмена</button>
+        <button class="danger" id="delete-exercise" type="button" hidden>Удалить</button>
+      </div>
+    </form>
+  </dialog>
 
   <aside class="dock" id="timer-panel" aria-label="Таймер отдыха" hidden>
     <div class="dock-inner">
@@ -364,7 +603,25 @@
       return item.movements.length > 1 ? `Суперсет: ${names}` : names;
     }
 
-    function renderExercise(item, id) {
+    function readSaved(key, fallback) {
+      try {
+        return JSON.parse(localStorage.getItem(`my-workouts.${key}`)) ?? fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveLocally(key, value) {
+      try {
+        localStorage.setItem(`my-workouts.${key}`, JSON.stringify(value));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function renderExercise(item, weekdayIndex, position) {
+      const id = `${weekdayIndex}-${position}`;
       const isSuperset = item.movements.length > 1;
       const title = exerciseTitle(item);
       const row = element("tr");
@@ -428,7 +685,13 @@
       button.type = "button";
       button.setAttribute("aria-label", `Старт отдыха: ${title}`);
       button.addEventListener("click", () => startTimer(item, selectedSeconds, button));
-      action.append(button);
+      const edit = element("button", "edit-exercise", "Изменить");
+      edit.type = "button";
+      edit.setAttribute("aria-label", `Изменить: ${title}`);
+      edit.addEventListener("click", () => openEditor(weekdayIndex, position));
+      const actions = element("div", "row-actions");
+      actions.append(button, edit);
+      action.append(actions);
 
       for (const cell of [reps, rest, task, action]) cell.setAttribute("role", "cell");
       row.append(name, reps, rest, task, action);
@@ -437,10 +700,14 @@
 
     const tabs = [];
     const panels = [];
+    const workoutBodies = [];
     const tabsContainer = document.getElementById("tabs");
     const workoutsContainer = document.getElementById("workouts");
+    const addExerciseButton = document.getElementById("add-exercise");
+    let activeDay = 0;
 
     function selectDay(index, moveFocus = false) {
+      activeDay = index;
       tabs.forEach((tab, position) => {
         const selected = position === index;
         tab.setAttribute("aria-selected", String(selected));
@@ -450,7 +717,19 @@
       if (moveFocus) tabs[index].focus();
     }
 
+    function renderDay(index) {
+      const body = workoutBodies[index];
+      const workout = plan[index];
+      body.replaceChildren(...workout.exercises.map((item, position) => renderExercise(item, index, position)));
+      const empty = workout.exercises.length === 0;
+      panels[index].querySelector(".workout").hidden = empty;
+      panels[index].querySelector(".empty-plan").hidden = !empty;
+    }
+
     plan.forEach((workout, index) => {
+      const saved = readSaved(`plan.${workout.weekday}`, null);
+      if (Array.isArray(saved)) workout.exercises = saved;
+
       const title = `${workout.day} — ${workout.focus}`;
       const tab = element("button", "tab");
       tab.type = "button";
@@ -493,20 +772,270 @@
 
       const body = element("tbody");
       body.setAttribute("role", "rowgroup");
-      workout.exercises.forEach((item, position) => {
-        body.append(renderExercise(item, `${index}-${position}`));
-      });
-
       table.append(head, body);
-      panel.append(table);
+      panel.append(table, element("p", "empty-plan", "В этом дне пока нет упражнений."));
       tabsContainer.append(tab);
       workoutsContainer.append(panel);
       tabs.push(tab);
       panels.push(panel);
+      workoutBodies.push(body);
+      renderDay(index);
     });
 
     const todayIndex = plan.findIndex(workout => workout.weekday === new Date().getDay());
     selectDay(todayIndex < 0 ? 0 : todayIndex);
+
+    const editor = document.getElementById("exercise-editor");
+    const form = document.getElementById("exercise-form");
+    const fields = form.elements;
+    const editorError = document.getElementById("editor-error");
+    const deleteExerciseButton = document.getElementById("delete-exercise");
+    const secondRepsField = document.getElementById("second-reps-field");
+    const workoutSaveError = document.getElementById("workout-save-error");
+    let editingDay = 0;
+    let editingPosition = null;
+
+    function syncSecondMovement() {
+      const hasSecond = fields.secondName.value.trim() !== "";
+      secondRepsField.hidden = !hasSecond;
+      fields.secondReps.required = hasSecond;
+    }
+
+    function openEditor(day, position = null) {
+      editingDay = day;
+      editingPosition = position;
+      const workout = plan[day];
+      const item = workout.exercises[position];
+      form.reset();
+      editorError.hidden = true;
+      document.getElementById("editor-heading").textContent = item ? "Изменить упражнение" : "Добавить упражнение";
+      deleteExerciseButton.hidden = !item;
+      fields.position.max = workout.exercises.length + (item ? 0 : 1);
+      fields.position.value = item ? position + 1 : workout.exercises.length + 1;
+      fields.sets.value = item?.sets ?? 3;
+      fields.rest.value = item?.rest[0] ?? 120;
+      if (item) {
+        const [first, second] = item.movements;
+        fields.name.value = first.name;
+        fields.reps.value = first.reps;
+        fields.secondName.value = second?.name ?? "";
+        fields.secondReps.value = second?.reps ?? "";
+        fields.restMax.value = item.rest[1] ?? "";
+        fields.task.value = item.task;
+      }
+      syncSecondMovement();
+      editor.showModal();
+      fields.name.focus();
+    }
+
+    const pendingPlanSaves = new Set();
+
+    function commitWorkout(exercises, focusPosition) {
+      const workout = plan[editingDay];
+      workout.exercises = exercises;
+      const saved = saveLocally(`plan.${workout.weekday}`, exercises);
+      if (saved) {
+        pendingPlanSaves.delete(workout.weekday);
+      } else {
+        pendingPlanSaves.add(workout.weekday);
+      }
+      workoutSaveError.hidden = pendingPlanSaves.size === 0;
+      workoutSaveError.textContent = "Некоторые изменения пока доступны только в открытой вкладке: браузер не сохранил их.";
+      renderDay(editingDay);
+      editor.close();
+      const row = workoutBodies[editingDay].rows[focusPosition];
+      (row?.querySelector(".edit-exercise") || addExerciseButton).focus();
+    }
+
+    addExerciseButton.addEventListener("click", () => openEditor(activeDay));
+    fields.secondName.addEventListener("input", syncSecondMovement);
+    document.getElementById("cancel-exercise").addEventListener("click", () => editor.close());
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const name = fields.name.value.trim();
+      const reps = fields.reps.value.trim();
+      const secondName = fields.secondName.value.trim();
+      const secondReps = fields.secondReps.value.trim();
+      const rest = [fields.rest.valueAsNumber];
+      const restMax = fields.restMax.valueAsNumber;
+      let error = "";
+
+      if (!name || !reps || (secondName && !secondReps)) {
+        error = "Заполните названия и повторы упражнений.";
+      } else if (fields.restMax.value && restMax <= rest[0]) {
+        error = "Верхняя граница отдыха должна быть больше нижней.";
+      }
+
+      if (error) {
+        editorError.textContent = error;
+        editorError.hidden = false;
+        return;
+      }
+
+      if (fields.restMax.value) rest.push(restMax);
+      const sets = fields.sets.valueAsNumber;
+      const task = fields.task.value.trim();
+      const item = secondName
+        ? superset(name, reps, secondName, secondReps, sets, rest, task)
+        : exercise(name, sets, reps, rest, task);
+      const exercises = [...plan[editingDay].exercises];
+      const position = fields.position.valueAsNumber - 1;
+      if (editingPosition !== null) exercises.splice(editingPosition, 1);
+      exercises.splice(position, 0, item);
+      commitWorkout(exercises, position);
+    });
+
+    deleteExerciseButton.addEventListener("click", () => {
+      const exercises = [...plan[editingDay].exercises];
+      const title = exerciseTitle(exercises[editingPosition]);
+      if (!window.confirm(`Удалить упражнение «${title}» из плана?`)) return;
+      exercises.splice(editingPosition, 1);
+      commitWorkout(exercises, Math.min(editingPosition, exercises.length - 1));
+    });
+
+    const workoutView = document.getElementById("workout-view");
+    const calendarView = document.getElementById("calendar-view");
+    const workoutNav = document.getElementById("nav-workouts");
+    const calendarNav = document.getElementById("nav-calendar");
+    const calendarGrid = document.getElementById("calendar-grid");
+    const monthHeading = document.getElementById("month-heading");
+    const dateHeading = document.getElementById("date-heading");
+    const dateWorkout = document.getElementById("date-workout");
+    const openDayWorkout = document.getElementById("open-day-workout");
+    const dayNote = document.getElementById("day-note");
+    const noteStatus = document.getElementById("note-status");
+    const monthFormat = new Intl.DateTimeFormat("ru", { month: "long", year: "numeric" });
+    const dateFormat = new Intl.DateTimeFormat("ru", {
+      weekday: "long", day: "numeric", month: "long", year: "numeric"
+    });
+    const unsavedNotes = new Map();
+    let selectedDate = new Date();
+    let calendarDates = [];
+
+    function dateKey(date) {
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${date.getFullYear()}-${month}-${day}`;
+    }
+
+    function noteFor(key) {
+      return unsavedNotes.get(key) ?? readSaved(`note.${key}`, "");
+    }
+
+    function showView(showCalendar) {
+      workoutView.hidden = showCalendar;
+      calendarView.hidden = !showCalendar;
+      workoutNav.setAttribute("aria-pressed", String(!showCalendar));
+      calendarNav.setAttribute("aria-pressed", String(showCalendar));
+      if (showCalendar) renderCalendar();
+    }
+
+    function updateCalendarDate({ date, key, button, noteMark, workout }, note) {
+      const hasNote = note.trim() !== "";
+      const description = [dateFormat.format(date), workout?.focus, hasNote ? "есть заметка" : ""];
+      button.setAttribute("aria-label", description.filter(Boolean).join(", "));
+      noteMark.hidden = !hasNote;
+    }
+
+    function renderDateDetails() {
+      const key = dateKey(selectedDate);
+      const workout = plan.find(item => item.weekday === selectedDate.getDay());
+      const title = dateFormat.format(selectedDate);
+      dateHeading.textContent = title[0].toLocaleUpperCase("ru") + title.slice(1);
+      dateWorkout.textContent = workout ? workout.focus[0].toLocaleUpperCase("ru") + workout.focus.slice(1) : "День без тренировки";
+      openDayWorkout.hidden = !workout;
+      dayNote.value = noteFor(key);
+      updateNoteStatus(key);
+
+      for (const entry of calendarDates) {
+        entry.button.setAttribute("aria-pressed", String(entry.key === key));
+      }
+    }
+
+    function updateNoteStatus(key) {
+      const unsaved = unsavedNotes.has(key);
+      noteStatus.classList.toggle("save-error", unsaved);
+      noteStatus.textContent = unsaved
+        ? "Браузер не сохранил заметку. Она доступна в этой вкладке до закрытия страницы."
+        : "Заметки автоматически сохраняются в этом браузере.";
+    }
+
+    function renderCalendar() {
+      const year = selectedDate.getFullYear();
+      const month = selectedDate.getMonth();
+      const firstDate = new Date(year, month, 1, 12);
+      const today = dateKey(new Date());
+      const title = monthFormat.format(firstDate);
+      monthHeading.textContent = title[0].toLocaleUpperCase("ru") + title.slice(1);
+      calendarGrid.replaceChildren();
+      calendarDates = [];
+
+      for (const weekday of ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]) {
+        calendarGrid.append(element("span", "weekday", weekday));
+      }
+
+      const leadingDays = (firstDate.getDay() + 6) % 7;
+      for (let index = 0; index < leadingDays; index++) calendarGrid.append(element("span"));
+
+      const count = new Date(year, month + 1, 0).getDate();
+      for (let day = 1; day <= count; day++) {
+        const date = new Date(year, month, day, 12);
+        const key = dateKey(date);
+        const workout = plan.find(item => item.weekday === date.getDay());
+        const button = element("button", "calendar-date", String(day));
+        button.type = "button";
+        if (key === today) button.setAttribute("aria-current", "date");
+        const marks = element("span", "calendar-marks");
+        marks.setAttribute("aria-hidden", "true");
+        const noteMark = element("i", "calendar-mark note-mark");
+        if (workout) marks.append(element("i", "calendar-mark"));
+        marks.append(noteMark);
+        button.append(marks);
+
+        const entry = { date, key, button, noteMark, workout };
+        updateCalendarDate(entry, noteFor(key));
+        calendarDates.push(entry);
+        button.addEventListener("click", () => {
+          selectedDate = date;
+          renderDateDetails();
+        });
+        calendarGrid.append(button);
+      }
+      renderDateDetails();
+    }
+
+    function changeMonth(offset) {
+      selectedDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + offset, 1, 12);
+      renderCalendar();
+    }
+
+    workoutNav.addEventListener("click", () => showView(false));
+    calendarNav.addEventListener("click", () => showView(true));
+    document.getElementById("previous-month").addEventListener("click", () => changeMonth(-1));
+    document.getElementById("next-month").addEventListener("click", () => changeMonth(1));
+    document.getElementById("current-month").addEventListener("click", () => {
+      selectedDate = new Date();
+      renderCalendar();
+    });
+
+    openDayWorkout.addEventListener("click", () => {
+      const index = plan.findIndex(workout => workout.weekday === selectedDate.getDay());
+      showView(false);
+      selectDay(index, true);
+    });
+
+    dayNote.addEventListener("input", () => {
+      const key = dateKey(selectedDate);
+      if (saveLocally(`note.${key}`, dayNote.value)) {
+        unsavedNotes.delete(key);
+      } else {
+        unsavedNotes.set(key, dayNote.value);
+      }
+      updateNoteStatus(key);
+      const entry = calendarDates.find(date => date.key === key);
+      updateCalendarDate(entry, dayNote.value);
+    });
 
     const timerPanel = document.getElementById("timer-panel");
     const timerState = document.getElementById("timer-state");
@@ -688,9 +1217,9 @@
       syncDockHeight();
 
       if (hadFocus) {
-        const target = source && !source.closest("[hidden]")
+        const target = source?.isConnected && !source.closest("[hidden]")
           ? source
-          : tabs.find(tab => tab.getAttribute("aria-selected") === "true");
+          : workoutView.hidden ? calendarNav : tabs[activeDay];
         target?.focus();
       }
     });
