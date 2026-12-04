@@ -33,7 +33,7 @@
     body { margin: 0; line-height: 1.5; }
     button, input { font: inherit; }
 
-    button {
+    button, .shortcut-link {
       min-height: 48px;
       padding: .6rem .9rem;
       border: 1px solid var(--line);
@@ -51,7 +51,7 @@
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
     @media (hover: hover) {
-      button:not(:disabled):hover { border-color: var(--accent); }
+      button:not(:disabled):hover, .shortcut-link:hover { border-color: var(--accent); }
     }
 
     .layout {
@@ -506,6 +506,9 @@
     .tracker-panel h3 { margin: 0 0 .65rem; }
     .tracker-panel form { display: grid; gap: .65rem; }
     .tracker-panel form button { justify-self: start; }
+    .shortcut-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .shortcut-link { display: inline-flex; align-items: center; text-decoration: none; }
+    .shortcut-help { margin-top: .5rem; }
     .tracker-hint { margin: .45rem 0 .75rem; color: var(--muted); font-size: .9rem; }
     .food-journal { margin-bottom: 1rem; }
     .food-journal h3, .food-catalog-heading { margin: 0 0 .65rem; }
@@ -725,6 +728,15 @@
           <button id="health-toggle" type="button" hidden>Подключить Apple «Здоровье»</button>
           <p class="tracker-hint" id="motion-hint">Держите телефон при себе. Датчик считает шаги, пока приложение открыто на экране.</p>
           <p id="motion-status" class="save-status" role="status" hidden></p>
+          <div id="health-shortcut" hidden>
+            <h4>Шаги из Apple «Здоровья»</h4>
+            <p class="tracker-hint">Запустите команду, вернитесь сюда и вставьте итог за сегодня. Он заменит текущее число шагов.</p>
+            <div class="shortcut-actions">
+              <a class="shortcut-link" id="health-shortcut-run">Запустить команду</a>
+              <button id="health-shortcut-paste" type="button">Вставить шаги</button>
+            </div>
+            <button class="shortcut-help" id="health-shortcut-help" type="button" aria-haspopup="dialog">Настроить команду</button>
+          </div>
           <form id="manual-steps-form">
             <label class="form-field">Шаги за сегодня вручную
               <input id="manual-steps" type="number" inputmode="numeric" min="0" max="200000" step="1" required>
@@ -775,6 +787,19 @@
     </section>
     <noscript>Включите JavaScript в браузере, чтобы пользоваться приложением.</noscript>
   </main>
+
+  <dialog id="shortcut-dialog" aria-labelledby="shortcut-heading">
+    <h2 id="shortcut-heading">Команда для шагов на iPhone</h2>
+    <ol class="install-steps">
+      <li>В приложении <strong>«Команды»</strong> нажмите <strong>+</strong>. Назовите команду <strong>Шаги для тренировок</strong>.</li>
+      <li>Добавьте действие поиска образцов здоровья (<strong>Find Health Samples</strong>). Выберите тип <strong>Шаги</strong> и дату начала <strong>Сегодня</strong>.</li>
+      <li>Добавьте получение сведений об образцах (<strong>Get Details of Health Samples</strong>) и выберите <strong>Значение</strong>.</li>
+      <li>Добавьте <strong>Рассчитать статистику</strong> (<strong>Calculate Statistics</strong>) с операцией <strong>Сумма</strong>. Добавьте <strong>Скопировать в буфер обмена</strong>.</li>
+      <li>Запустите команду и разрешите читать шаги. Вернитесь в <strong>Активность</strong> и нажмите <strong>Вставить шаги</strong>.</li>
+    </ol>
+    <p class="tracker-hint">Если «Здоровье» получает шаги с нескольких устройств, команда может сложить пересекающиеся записи. Можно сверить итог в «Здоровье» и вписать его вручную.</p>
+    <form method="dialog"><button class="primary" type="submit">Понятно</button></form>
+  </dialog>
 
   <dialog id="portion-dialog" aria-labelledby="portion-heading">
     <h2 id="portion-heading"></h2>
@@ -1783,6 +1808,52 @@
       }
     });
 
+    function setupHealthShortcut() {
+      const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (!appleMobile) return;
+
+      const name = "Шаги для тренировок";
+      document.getElementById("health-shortcut").hidden = false;
+      document.getElementById("health-shortcut-run").href =
+        `shortcuts://run-shortcut?name=${encodeURIComponent(name)}`;
+      const dialog = document.getElementById("shortcut-dialog");
+      document.getElementById("health-shortcut-help").addEventListener("click", () => dialog.showModal());
+
+      const pasteButton = document.getElementById("health-shortcut-paste");
+      pasteButton.addEventListener("click", async () => {
+        refreshTrackingDate();
+        const importDay = trackerDay;
+        pasteButton.disabled = true;
+        try {
+          const text = (await navigator.clipboard.readText()).trim();
+          const isWholeNumber = /^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(text);
+          const value = Number(text.replace(/[ \u00a0\u202f]/g, ""));
+          if (!isWholeNumber || !Number.isSafeInteger(value) || value > Number(stepInput.max)) {
+            trackingStatus(stepStatus, "В буфере обмена нет числа шагов. Запустите команду или введите итог вручную.", true);
+            return;
+          }
+
+          refreshTrackingDate();
+          if (trackerDay !== importDay) {
+            trackingStatus(stepStatus, "Начался новый день. Запустите команду ещё раз.");
+            return;
+          }
+          if (motionOn) {
+            setMotionEnabled(false);
+            trackingStatus(motionStatus, "Шагомер остановлен. Итог за день взят из команды.");
+          }
+          stepsEdited = false;
+          saveSteps(value, true);
+        } catch {
+          trackingStatus(stepStatus, "Не удалось прочитать буфер. Нажмите и удерживайте поле шагов, выберите «Вставить» и сохраните.", true);
+          stepInput.focus();
+        } finally {
+          pasteButton.disabled = false;
+        }
+      });
+    }
+
     refreshTrackingDate();
     renderFoodCatalog();
     if (nativeBridge?.fitnessHealth) {
@@ -1809,6 +1880,8 @@
           trackingStatus(motionStatus, update.message, update.error === true);
         }
       };
+    } else {
+      setupHealthShortcut();
     }
 
     window.setInterval(refreshTrackingDate, 60000);
