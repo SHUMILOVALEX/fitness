@@ -2,7 +2,7 @@
 
 const scope = self.registration.scope;
 const cachePrefix = `my-workouts:${scope}:`;
-const cacheName = `${cachePrefix}v2`;
+const cacheName = `${cachePrefix}v3`;
 const page = new URL("index.html", scope).href;
 const assets = ["manifest.webmanifest", "icon-192.png", "icon-512.png"]
   .map(path => new URL(path, scope).href);
