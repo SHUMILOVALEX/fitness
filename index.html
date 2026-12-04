@@ -722,6 +722,7 @@
         <section class="tracker-panel" aria-labelledby="steps-heading">
           <h3 id="steps-heading">Шагомер</h3>
           <button id="motion-toggle" type="button" aria-pressed="false">Включить шагомер</button>
+          <button id="health-toggle" type="button" hidden>Подключить Apple «Здоровье»</button>
           <p class="tracker-hint" id="motion-hint">Держите телефон при себе. Датчик считает шаги, пока приложение открыто на экране.</p>
           <p id="motion-status" class="save-status" role="status" hidden></p>
           <form id="manual-steps-form">
@@ -984,9 +985,13 @@
       return wrapper;
     }
 
+    const nativeBridge = window.webkit?.messageHandlers;
+    const nativeData = nativeBridge?.fitnessStorage ? window.fitnessNativeData : null;
+
     function readSaved(key, fallback) {
       try {
-        return JSON.parse(localStorage.getItem(`my-workouts.${key}`)) ?? fallback;
+        const value = nativeData ? nativeData[key] : localStorage.getItem(`my-workouts.${key}`);
+        return value == null ? fallback : JSON.parse(value) ?? fallback;
       } catch {
         return fallback;
       }
@@ -994,7 +999,13 @@
 
     function saveLocally(key, value) {
       try {
-        localStorage.setItem(`my-workouts.${key}`, JSON.stringify(value));
+        const encoded = JSON.stringify(value);
+        if (nativeData) {
+          nativeBridge.fitnessStorage.postMessage({ key, value: encoded });
+          nativeData[key] = encoded;
+        } else {
+          localStorage.setItem(`my-workouts.${key}`, encoded);
+        }
         return true;
       } catch {
         return false;
@@ -1774,6 +1785,32 @@
 
     refreshTrackingDate();
     renderFoodCatalog();
+    if (nativeBridge?.fitnessHealth) {
+      const healthToggle = document.getElementById("health-toggle");
+      motionToggle.hidden = true;
+      healthToggle.hidden = false;
+      document.getElementById("motion-hint").textContent =
+        "iPhone считает шаги, даже когда приложение закрыто. Итог из «Здоровья» обновляется при открытии и заменяет число шагов за сегодня.";
+
+      healthToggle.addEventListener("click", () => {
+        healthToggle.disabled = true;
+        trackingStatus(motionStatus, "Читаем шаги из «Здоровья»…");
+        nativeBridge.fitnessHealth.postMessage("connect");
+      });
+
+      window.fitnessHealthUpdate = update => {
+        healthToggle.disabled = false;
+        if (update.connected) healthToggle.textContent = "Обновить шаги из «Здоровья»";
+        refreshTrackingDate();
+        if (update.day === trackerDay && Number.isSafeInteger(update.steps) && update.steps >= 0) {
+          saveSteps(update.steps);
+          trackingStatus(motionStatus, "Шаги обновлены из Apple «Здоровья».");
+        } else if (update.message) {
+          trackingStatus(motionStatus, update.message, update.error === true);
+        }
+      };
+    }
+
     window.setInterval(refreshTrackingDate, 60000);
     document.addEventListener("visibilitychange", () => {
       resetStepDetector();
@@ -1985,7 +2022,7 @@
     let installPrompt = null;
 
     function syncInstallButton() {
-      installButton.hidden = standalone.matches || navigator.standalone === true;
+      installButton.hidden = Boolean(nativeBridge?.fitnessHealth) || standalone.matches || navigator.standalone === true;
     }
 
     if (hosted) {

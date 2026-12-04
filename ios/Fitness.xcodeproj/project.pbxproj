@@ -1,0 +1,190 @@
+// !$*UTF8*$!
+{
+  archiveVersion = 1;
+  classes = {};
+  objectVersion = 56;
+  objects = {
+
+/* Begin PBXBuildFile section */
+    A10000000000000000000001 /* FitnessApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* FitnessApp.swift */; };
+    A10000000000000000000002 /* index.html in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005 /* index.html */; };
+    A10000000000000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+    A10000000000000000000004 /* FitnessApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitnessApp.swift; sourceTree = "<group>"; };
+    A10000000000000000000005 /* index.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = index.html; path = ../index.html; sourceTree = SOURCE_ROOT; };
+    A10000000000000000000006 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+    A10000000000000000000007 /* Fitness.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Fitness.entitlements; sourceTree = "<group>"; };
+    A10000000000000000000008 /* Fitness.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Fitness.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+    A10000000000000000000009 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+    A10000000000000000000010 = {
+      isa = PBXGroup;
+      children = (
+        A10000000000000000000004 /* FitnessApp.swift */,
+        A10000000000000000000005 /* index.html */,
+        A10000000000000000000006 /* Assets.xcassets */,
+        A10000000000000000000007 /* Fitness.entitlements */,
+        A10000000000000000000011 /* Products */,
+      );
+      sourceTree = "<group>";
+    };
+    A10000000000000000000011 /* Products */ = {
+      isa = PBXGroup;
+      children = (A10000000000000000000008 /* Fitness.app */);
+      name = Products;
+      sourceTree = "<group>";
+    };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+    A10000000000000000000012 /* Fitness */ = {
+      isa = PBXNativeTarget;
+      buildConfigurationList = A10000000000000000000013 /* Build configuration list for PBXNativeTarget "Fitness" */;
+      buildPhases = (
+        A10000000000000000000014 /* Sources */,
+        A10000000000000000000009 /* Frameworks */,
+        A10000000000000000000015 /* Resources */,
+      );
+      buildRules = ();
+      dependencies = ();
+      name = Fitness;
+      productName = Fitness;
+      productReference = A10000000000000000000008 /* Fitness.app */;
+      productType = "com.apple.product-type.application";
+    };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+    A10000000000000000000016 /* Project object */ = {
+      isa = PBXProject;
+      attributes = {
+        LastSwiftUpdateCheck = 1600;
+        LastUpgradeCheck = 1600;
+        TargetAttributes = {
+          A10000000000000000000012 = {
+            CreatedOnToolsVersion = 16.0;
+            SystemCapabilities = {com.apple.HealthKit = {enabled = 1; }; };
+          };
+        };
+      };
+      buildConfigurationList = A10000000000000000000017 /* Build configuration list for PBXProject "Fitness" */;
+      compatibilityVersion = "Xcode 14.0";
+      developmentRegion = ru;
+      hasScannedForEncodings = 0;
+      knownRegions = (ru, en, Base);
+      mainGroup = A10000000000000000000010;
+      productRefGroup = A10000000000000000000011 /* Products */;
+      projectDirPath = "";
+      projectRoot = "";
+      targets = (A10000000000000000000012 /* Fitness */);
+    };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+    A10000000000000000000015 /* Resources */ = {
+      isa = PBXResourcesBuildPhase;
+      buildActionMask = 2147483647;
+      files = (
+        A10000000000000000000002 /* index.html in Resources */,
+        A10000000000000000000003 /* Assets.xcassets in Resources */,
+      );
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+    A10000000000000000000014 /* Sources */ = {
+      isa = PBXSourcesBuildPhase;
+      buildActionMask = 2147483647;
+      files = (A10000000000000000000001 /* FitnessApp.swift in Sources */);
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+    A10000000000000000000018 /* Debug */ = {
+      isa = XCBuildConfiguration;
+      buildSettings = {
+        IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+        SDKROOT = iphoneos;
+        SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+        SWIFT_VERSION = 5.0;
+      };
+      name = Debug;
+    };
+    A10000000000000000000019 /* Release */ = {
+      isa = XCBuildConfiguration;
+      buildSettings = {
+        IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+        SDKROOT = iphoneos;
+        SWIFT_COMPILATION_MODE = wholemodule;
+        SWIFT_VERSION = 5.0;
+      };
+      name = Release;
+    };
+    A10000000000000000000020 /* Debug */ = {
+      isa = XCBuildConfiguration;
+      buildSettings = {
+        ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+        CODE_SIGN_ENTITLEMENTS = Fitness.entitlements;
+        CODE_SIGN_STYLE = Automatic;
+        CURRENT_PROJECT_VERSION = 1;
+        GENERATE_INFOPLIST_FILE = YES;
+        INFOPLIST_KEY_CFBundleDisplayName = "Мои тренировки";
+        INFOPLIST_KEY_NSHealthShareUsageDescription = "Приложение читает сегодняшнее число шагов из Apple «Здоровья» для счётчика активности.";
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+        INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+        INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+        MARKETING_VERSION = 1.0;
+        PRODUCT_BUNDLE_IDENTIFIER = io.github.shumilovalex.fitness;
+        PRODUCT_NAME = "$(TARGET_NAME)";
+        TARGETED_DEVICE_FAMILY = 1;
+      };
+      name = Debug;
+    };
+    A10000000000000000000021 /* Release */ = {
+      isa = XCBuildConfiguration;
+      buildSettings = {
+        ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+        CODE_SIGN_ENTITLEMENTS = Fitness.entitlements;
+        CODE_SIGN_STYLE = Automatic;
+        CURRENT_PROJECT_VERSION = 1;
+        GENERATE_INFOPLIST_FILE = YES;
+        INFOPLIST_KEY_CFBundleDisplayName = "Мои тренировки";
+        INFOPLIST_KEY_NSHealthShareUsageDescription = "Приложение читает сегодняшнее число шагов из Apple «Здоровья» для счётчика активности.";
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+        INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+        INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+        MARKETING_VERSION = 1.0;
+        PRODUCT_BUNDLE_IDENTIFIER = io.github.shumilovalex.fitness;
+        PRODUCT_NAME = "$(TARGET_NAME)";
+        TARGETED_DEVICE_FAMILY = 1;
+      };
+      name = Release;
+    };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+    A10000000000000000000013 /* Build configuration list for PBXNativeTarget "Fitness" */ = {
+      isa = XCConfigurationList;
+      buildConfigurations = (A10000000000000000000020 /* Debug */, A10000000000000000000021 /* Release */);
+      defaultConfigurationIsVisible = 0;
+      defaultConfigurationName = Release;
+    };
+    A10000000000000000000017 /* Build configuration list for PBXProject "Fitness" */ = {
+      isa = XCConfigurationList;
+      buildConfigurations = (A10000000000000000000018 /* Debug */, A10000000000000000000019 /* Release */);
+      defaultConfigurationIsVisible = 0;
+      defaultConfigurationName = Release;
+    };
+/* End XCConfigurationList section */
+  };
+  rootObject = A10000000000000000000016 /* Project object */;
+}
